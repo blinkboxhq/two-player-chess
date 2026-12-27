@@ -1,0 +1,26 @@
+{
+ "name": "Two-Player Chess",
+ "short_name": "Chess",
+ "description": "Play a friend online, play the computer, or share one screen.",
+ "id": "/two-player-chess/iphone/",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#302e2b",
+ "theme_color": "#302e2b",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

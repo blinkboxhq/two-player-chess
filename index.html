@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two-Player Chess</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Play a friend online, play the computer at your own level, or share one screen. For Mac, Android and iPhone.">
+<meta property="og:type" content="website"><meta property="og:title" content="Two-Player Chess">
+<meta property="og:description" content="Play a friend online, play the computer at your own level, or share one screen. For Mac, Android and iPhone.">
+<meta property="og:url" content="https://blinkboxhq.github.io/two-player-chess/"><meta property="og:image" content="https://blinkboxhq.github.io/two-player-chess/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#302e2b">
+<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="iphone/icon-180.png">
+<script>if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)location.replace('iphone/')/* someone put this page on the Home Screen: they want the game */</script>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#302e2b;--deep:#3d3a37;--card:#262421;--well:#1f1d1b;--ink:#f4f2ef;--soft:#c9c5bf;--lite:#f5e6d6;--dark:#c65a4c;--hi:#6fdcec;
+--w1:#fffaf2;--w2:#e3cdb9;--wl:#22080d;--b1:#4a3a42;--b2:#2a1d24;--bl:#f3d9c8;--bo:#12070b;font-size:clamp(16px,min(1.3vw,2.2svh),24px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,.sq strong,#show b{font-family:"Abril Fatface",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+.side{padding-left:max(4vw,1rem,env(safe-area-inset-left,0px));padding-right:max(4vw,1rem,env(safe-area-inset-right,0px))}
+/* First screen: the game's own home screen, with a square for each device */
+.hero{position:relative;min-height:min(100svh,64rem);display:flex;flex-direction:column;padding-top:2rem;padding-bottom:2.6rem;overflow:hidden}
+.hero>*{position:relative;z-index:1}.words{max-width:31rem}
+h1{font-size:clamp(2.5rem,5.4vw,4.6rem)}.words p{font-size:1.2rem;margin:1rem 0 0;max-width:26rem;text-shadow:0 0 1rem var(--bg)}
+#show{color:var(--soft);margin:1.6rem 0 1.4rem;line-height:1.3;font-size:.95rem}#show b{display:block;font-size:1.3rem;color:var(--ink)}
+.stage{position:absolute;z-index:0;right:-5vw;top:-2.5rem;width:min(62vw,98svh);perspective:90rem;perspective-origin:50% 30%;pointer-events:none}
+.tilt{position:relative;width:100%;aspect-ratio:1;transform:rotateX(54deg) rotateZ(-24deg);display:grid;grid-template-columns:repeat(8,1fr)}
+.tilt::before{content:"";position:absolute;z-index:-1;inset:-3%;background:var(--card);box-shadow:-1.2rem 1.2rem 0 var(--well),-3rem 4rem 4rem #000a;border-radius:.3rem}
+.tilt>i{aspect-ratio:1;background:var(--lite);transition:background-color .4s}.tilt>i.d{background:var(--dark)}.tilt>i.hot{background:#b9e1e2}.tilt>i.d.hot{background:#96a1a5}
+.man{position:absolute;width:12.5%;height:12.5%;transition:left .5s cubic-bezier(.4,0,.2,1),top .5s cubic-bezier(.4,0,.2,1),opacity .4s}
+.man::before{content:"";position:absolute;inset:24% 14% 14% 20%;border-radius:50%;background:#0005}
+.man>span{position:absolute;left:-18%;bottom:30%;width:136%;height:136%;transform-origin:50% 90%;transform:rotate(24deg) scaleY(1.7)}.man svg{width:100%;height:100%;display:block}.man.dead{opacity:0}
+.pc .w{fill:url(#gw);stroke:var(--wl)}.pc .b{fill:url(#gb);stroke:var(--bo)}.pc .w .ln{fill:none;stroke:var(--wl)}.pc .b .ln{fill:none;stroke:var(--bl)}.pc .w .eye{fill:var(--wl);stroke:none}.pc .b .eye{fill:var(--bl);stroke:none}
+.squares{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,49rem);box-shadow:0 1.6rem 3.5rem #000a}
+.sq{aspect-ratio:1;padding:1.1rem 1.2rem;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;color:#2a1a17;background:var(--lite);text-decoration:none;position:relative;line-height:1.3;transition:transform .12s,box-shadow .2s}
+.sq:nth-child(2){background:var(--dark);color:#1b0b08}.sq strong{font-size:2.4rem}.sq em{font-style:normal;font-weight:600;font-size:1.05rem;margin-top:.45rem}.sq small{font-size:.92rem}
+.pair{display:flex;align-items:end;min-height:0}.pair svg{height:100%;aspect-ratio:1;max-width:56%}.pair svg+svg{margin-left:-12%}
+.sq:hover{z-index:2;box-shadow:0 0 0 .3rem var(--hi)}.sq:active{transform:scale(.98)}.sq:focus-visible{outline:.3rem solid var(--hi);outline-offset:.15rem;z-index:2}
+.sq mark{display:none;position:absolute;top:0;right:0;background:var(--hi);color:#161412;font-weight:600;font-size:.85rem;padding:.3rem .7rem}.sq.here mark{display:block}
+/* How to install */
+.how{background:var(--card);padding-top:3rem;padding-bottom:3.2rem}.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem 3rem;max-width:78rem}
+.how h2{font-size:1.75rem}.how ol{margin:1rem 0 0;padding:0 0 0 1.35rem;display:grid;gap:.6rem}.how li{padding-left:.3rem}.how p{margin:.8rem 0 0;color:var(--soft);font-size:.95rem}.how li::marker{color:var(--soft);font-weight:600}
+.meet{background:var(--dark);color:#1b0b08;padding-top:2.4rem;padding-bottom:2.4rem}.meet h2{font-size:2.1rem}.meet p{margin:.6rem 0 0;font-size:1.1rem;max-width:44rem}
+footer{color:var(--soft);font-size:.92rem;padding-top:1.6rem;padding-bottom:max(2rem,env(safe-area-inset-bottom,0px))}footer p{margin:0;max-width:62rem}footer p+p{margin-top:.9rem}footer a{color:var(--ink);padding:.2rem 0}
+/* Upright screens: words, board, squares below each other */
+@media(max-width:46rem),(max-aspect-ratio:1/1){
+ .hero{min-height:0;padding:1.6rem 0 0}.words,#show{padding:0 max(1rem,4vw,env(safe-area-inset-left,0px))}.words{max-width:none}.words p{max-width:30rem;margin-top:.7rem}
+ .stage{position:relative;right:0;top:0;width:100%;height:min(74vw,42rem);perspective:min(118vw,75rem);perspective-origin:50% 20%;clip-path:inset(-3rem 0 0)}
+ .stage .tilt{position:absolute;left:50%;top:50%;width:min(86vw,49rem);margin:calc(min(86vw,49rem)/-2 + 1.9vw) 0 0 calc(min(86vw,49rem)/-2 + 1.6vw)}
+ #show{margin:.6rem 0 1rem;text-align:center;font-size:.88rem;line-height:1.25}#show b{font-size:1.15rem}
+ .squares{width:100%;box-shadow:none}
+}
+@media(max-width:46rem){
+ .words p{font-size:1.1rem}.squares{grid-template-columns:100%}
+ .sq{aspect-ratio:auto;grid-template:"p n" auto "p e" auto "p s" auto/6.4rem minmax(0,1fr);column-gap:1rem;padding:1.05rem max(1rem,env(safe-area-inset-left,0px));align-content:center;min-height:7.6rem}
+ .pair{grid-area:p;height:4.6rem;align-self:center}.sq strong{grid-area:n;font-size:1.9rem}.sq em{grid-area:e;margin-top:.2rem}.sq small{grid-area:s}
+ .cols{grid-template-columns:100%}.how{padding-top:2.2rem;padding-bottom:2.4rem}
+}
+/* A phone held sideways: flat squares, so all three are on the first screen */
+@media(min-width:46rem) and (max-height:34rem) and (min-aspect-ratio:1/1){
+ .hero{padding-top:1.1rem;padding-bottom:1rem}h1{font-size:2.3rem}.words p{font-size:1.05rem;line-height:1.4;margin-top:.5rem;max-width:38vw}#show{margin:.6rem 0 2.2rem}.stage{width:min(56vw,120svh);top:-1.5rem}
+ .squares{width:100%}.sq{aspect-ratio:auto;grid-template-rows:auto;align-content:start;padding:.8rem 1.1rem .9rem}.pair{display:none}.sq strong{font-size:1.7rem}.sq em{margin-top:.2rem}.sq mark{top:auto;bottom:100%;right:auto;left:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gw" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="8"><stop offset=".57" style="stop-color:var(--w1)"/><stop offset=".57" style="stop-color:var(--w2)"/></linearGradient>
+<linearGradient id="gb" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="8"><stop offset=".57" style="stop-color:var(--b1)"/><stop offset=".57" style="stop-color:var(--b2)"/></linearGradient>
+</defs></svg>
+<header class="hero side">
+<div class="words"><h1>Two-Player Chess</h1><p>Play a friend online, play the computer at your own level, or share one screen.</p></div>
+<div class="stage" aria-hidden="true"><div class="tilt"></div></div><p id="show" aria-hidden="true"></p>
+<nav class="squares" aria-label="Get the game">
+<a class="sq" id="mac" href="https://github.com/blinkboxhq/two-player-chess/releases/latest/download/Two-Player-Chess-Mac.zip"><span class="pair" data-p="Kq" aria-hidden="true"></span><strong>Mac</strong><em>Download, 87 MB</em><small>Apple chip, macOS 12 or newer</small><mark>Your device</mark></a>
+<a class="sq" id="android" href="https://github.com/blinkboxhq/two-player-chess/releases/latest/download/Two-Player-Chess-Android.apk"><span class="pair" data-p="Nn" aria-hidden="true"></span><strong>Android</strong><em>Download, 87 MB</em><small>Android 8 or newer</small><mark>Your device</mark></a>
+<a class="sq" id="iphone" href="iphone/"><span class="pair" data-p="Rb" aria-hidden="true"></span><strong>iPhone</strong><em>Add to Home Screen</em><small>iOS 16.4 or newer</small><mark>Your device</mark></a>
+</nav></header>
+<main>
+<section class="how side" aria-label="How to install"><div class="cols">
+<article data-for="mac"><h2>On the Mac</h2><ol><li>In Downloads, drag Two-Player Chess into Applications. If you see a zip file, open it first.</li><li>Open the app. macOS stops it the first time, because it is not registered with Apple. Click Done.</li><li>Open System Settings, then Privacy &amp; Security. Scroll down, click Open Anyway and enter your Mac password. On macOS 14 or older, hold Control, click the app and choose Open instead.</li></ol></article>
+<article data-for="android"><h2>On Android</h2><ol><li>Open the downloaded file. Android asks if your browser may install apps. Allow it.</li><li>Tap Install. If Play Protect asks, tap Scan app and wait.</li><li>Tap Open.</li></ol><p>Samsung's Auto Blocker stops it? Turn it off in Settings, Security and privacy, and on again after installing.</p><p>Old 32-bit phones can play online and on one screen, but not against the computer.</p></article>
+<article data-for="iphone"><h2>On the iPhone</h2><ol><li>Open this page in Safari and tap iPhone.</li><li>Tap Share, then Add to Home Screen, then Add.</li><li>Open Chess from your Home Screen and sign in there.</li></ol></article>
+</div></section>
+<section class="meet side"><h2>Everyone meets in the same list</h2><p>Mac, Android and iPhone players see each other online. Sign in with your email, pick a name and send a match request.</p></section>
+</main>
+<footer class="side"><p>The computer opponent is Stockfish 19, free software under the <a href="iphone/engine/Copying.txt">GNU GPL v3</a>. Its source code: <a href="https://github.com/official-stockfish/Stockfish/tree/sf_19">Stockfish 19</a> in the Mac and Android apps, <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.1">Stockfish.js 19.0.1</a> on the iPhone.</p>
+<p id="data">Run by blinkboxhq. Your email, username, rating, results and last visit are kept in a private Google Sheet, only to run your account. Other players see your username and rating. Online games pass through two public relays, EMQX and HiveMQ, without your email. The fonts come from Google. To have your account deleted, <a href="https://github.com/blinkboxhq/two-player-chess/issues">open an issue</a> with your username, never your email.</p></footer>
+<script src="iphone/rules.js"></script><script src="iphone/look.js"></script><script src="iphone/openings.js"></script>
+<script>
+{
+for(const e of document.querySelectorAll('[data-p]'))e.innerHTML=[...e.dataset.p].map(p=>draw(p,'Staunton')).join('');
+const ua=navigator.userAgent,here=/Android/.test(ua)?'android':/iPhone|iPad|iPod/.test(ua)||/Mac/.test(ua)&&navigator.maxTouchPoints>1?'iphone':/Mac/.test(ua)?'mac':'';
+if(here)for(const e of[$(here),document.querySelector(`[data-for="${here}"]`)]){e.classList.add('here');e.parentNode.prepend(e)} // your own device comes first
+// The board plays through the same famous games as the game's home screen.
+const box=document.querySelector('.tilt'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+box.innerHTML=Array.from({length:64},(_,i)=>`<i class="${(i+(i>>3))&1?'d':''}"></i>`).join('');const cells=[...box.children];
+let at=[],line=[],k=0,n=0,rest=0;
+const set=(e,s)=>{e.style.left=(s&7)*12.5+'%';e.style.top=(s>>3)*12.5+'%';e.style.zIndex=40+(s>>3)*9-(s&7)*4};
+const go=(f,t)=>{const e=at[f];at[t]=e;at[f]=null;set(e,t);if(!calm.matches)e.firstElementChild.animate([{},{translate:'1.6rem -3.6rem',offset:.45},{}],{duration:500,easing:'ease-in-out'})};
+// The square a capture empties
+const lost=(g,m)=>g.b[m.t]?m.t:m.t===g.e&&g.b[m.f].toLowerCase()==='p'?m.t+(g.t==='w'?8:-8):-1;
+const deal=()=>{
+  const[title,who,text]=SHOWS[n%SHOWS.length];let g=parse(START);line=text.split(' ').map(s=>{const m=bySan(g,s),x={m,p:g.b[m.f],hit:lost(g,m)};g=apply(g,m);return x});k=rest=0;
+  for(const e of box.querySelectorAll('.man'))e.remove();at=[];
+  parse(START).b.forEach((p,s)=>{if(!p)return;const e=document.createElement('div');e.className='man';e.innerHTML=`<span>${draw(p,'Staunton')}</span>`;set(e,s);box.append(e);at[s]=e});
+  $('show').innerHTML=`<b>${title}</b> ${who}`;
+};
+const advance=()=>{
+  const x=line[k++];if(!x){if(++rest>5){n++;deal()}return}
+  const{m,p,hit}=x;if(hit>=0){const e=at[hit];at[hit]=null;e.classList.add('dead');setTimeout(()=>e.remove(),500)}
+  go(m.f,m.t);if(p.toLowerCase()==='k'&&Math.abs(m.t-m.f)===2)go(m.t>m.f?m.f+3:m.f-4,m.t>m.f?m.f+1:m.f-1);
+  for(const c of cells)c.classList.remove('hot');cells[m.f].classList.add('hot');cells[m.t].classList.add('hot');
+};
+deal();for(let i=0;i<14;i++)advance();for(const e of box.querySelectorAll('.dead'))e.remove();
+setInterval(()=>{if(!document.hidden&&!calm.matches&&scrollY<innerHeight)advance()},1150);
+}
+</script>
+</body>
+</html>

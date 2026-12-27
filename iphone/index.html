@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two-Player Chess</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#302e2b"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chess">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/svg+xml" href="../icon.svg"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Figtree:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Phone layout. One column, everything within reach of a thumb. --itop and friends are the phone's own bars. */
+:root{--itop:0px;--ibottom:0px;font-size:clamp(15px,4.2vw,20px)}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}input{user-select:text;-webkit-user-select:text}
+#home{overflow-x:hidden;overflow-x:clip;padding:calc(var(--itop) + .5rem) 0 calc(var(--ibottom) + 1rem);display:flex;flex-direction:column;min-height:calc(100*var(--vh))}
+.hometop{padding:0 .8rem}.hometop h1{flex:1;font-size:1.35rem;color:var(--ink)}
+#stage{height:min(66vw,calc(34*var(--vh)));perspective:46rem;perspective-origin:50% 20%;clip-path:inset(-3rem 0 0);position:relative}
+#stage .tilt{position:absolute;left:50%;top:50%;width:min(86vw,calc(46*var(--vh)));margin:calc(min(86vw,calc(46*var(--vh)))/-2) 0 0 calc(min(86vw,calc(46*var(--vh)))/-2 + .4rem)}
+#showname{padding:.2rem 1rem .7rem;text-align:center;font-size:.85rem}
+.tiles{box-shadow:0 .8rem 2.4rem #0008}.tile{padding:.8rem .9rem}.tile strong{font-size:1.65rem}.tile>span:last-child{font-size:.9rem}
+.quiet{display:grid;gap:.5rem;padding:.9rem .8rem 0}.quiet .btn{min-height:3.2rem}
+.me{background:var(--card);margin:.9rem .8rem 0;border-radius:.6rem;padding:.8rem}
+.lobbybox{margin:.9rem .8rem 0}.lobbybox h2{margin-bottom:.6rem}.person{background:var(--card);padding:.5rem .6rem}.person .btn{min-height:3rem;padding:0 .9rem}
+/* Game */
+#game{min-height:calc(100*var(--vh));padding:calc(var(--itop) + .3rem) 0 calc(var(--ibottom) + .4rem);display:flex;flex-direction:column}
+#game header{padding:0 .5rem;gap:.4rem;height:3.2rem;flex:none}#home1{width:2.75rem;height:2.75rem;min-height:0;padding:.65rem;border-radius:50%;background:none}#home1 svg{width:100%;height:100%;display:block}
+#game .gear{background:none}#game header>div{flex:1;text-align:center}
+#status{font-size:1.35rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#status.long{font-size:1.1rem}#note{margin:.1rem 0 0;font-size:.85rem;min-height:1.3em;line-height:1.3}
+.play{width:min(100vw,calc(calc(100*var(--vh)) - 21rem - var(--itop) - var(--ibottom)));margin:auto auto 0;display:grid}
+.player{padding:0 .7rem;height:2.9rem}#bottom{margin:0}#wrap{border-radius:0}
+.took:has(svg:nth-child(8)) svg{width:1.15rem;height:1.15rem;margin-left:-.78rem}.took:has(svg:nth-child(8)) svg:first-child{margin-left:-.5rem}/* many captures: leave room for the names */
+#eval{height:.55rem;border-radius:0;order:1}#top{order:0}#wrap{order:2}#bottom{order:3}#eval i{top:0;bottom:0;left:0}#eval[data-flip="1"] i{left:auto;right:0}
+#promo.show{grid-template-columns:100%}#promo div{width:100%;padding:0 .4rem;justify-content:center}#promo div button{flex:1 1 0;width:auto;max-width:19vw}#result p{font-size:2.3rem}#result svg{width:5rem;height:5rem}#result .btn{min-height:3rem}
+@media(max-height:700px){#result>span{display:none}#result p{font-size:1.5rem;margin:0 .5rem}#result small{margin:.1rem .5rem .4rem}#gain{margin:0 0 .4rem}#result .row{gap:.3rem}#result .btn{min-height:2.75rem;padding:0 .6rem}}/* small board: the four pieces and the three buttons must fit on it */
+.panel{gap:.5rem;margin-bottom:auto;padding-top:.3rem}
+#moves{display:flex;height:2.7rem;overflow:auto hidden;border-radius:0;padding:.25rem .5rem;scrollbar-width:none;gap:.2rem}#moves::-webkit-scrollbar{display:none}
+#moves li{display:flex;flex:none}#moves li span{padding:0 .1rem 0 .4rem}#moves p{margin:.35rem .3rem}
+.keys{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.4rem;padding:0 .5rem}.keys .btn{min-height:3.1rem;padding:0 .1rem;font-size:.86rem;line-height:1.1}.keys #new{grid-column:auto}
+#review{padding:0 .7rem}.revtop{display:none}.panel:has(#review){min-height:0}body[data-rev="1"] #moves{order:-1}
+#graph{height:4rem}#revbody{display:grid;gap:.6rem}#score .acc td{font-size:1.5rem}.walk .btn{min-height:3.1rem}
+/* Cards come up from the bottom */
+dialog.card,#settings{margin:auto 0 0;width:100vw;max-width:none;border-radius:1.1rem 1.1rem 0 0;padding-bottom:calc(var(--ibottom) + 1.3rem)}
+#settings{inset:auto 0 0;height:calc(88*var(--vh));padding-bottom:var(--ibottom)}#settings .top{border-radius:1.1rem 1.1rem 0 0}
+dialog.card[open],#settings[open]{animation:up calc(.34s*var(--t)) cubic-bezier(.2,1,.3,1)}@keyframes up{from{transform:translateY(100%)}}
+#settings::backdrop{background:#0008}.call{width:100%;flex-wrap:wrap}.call div{flex:1 1 60%}.call .btn{flex:1 1 40%;min-height:3rem}
+@media(orientation:landscape){.play{width:min(56vw,calc(calc(100*var(--vh)) - 7rem - var(--itop)))}#game{display:grid;grid-template:"h h" auto "b p" 1fr/auto minmax(0,1fr);gap:0 .8rem}#game header{grid-area:h}.play{grid-area:b;margin:auto}.panel{grid-area:p;margin:auto 0;max-height:calc(80*var(--vh));overflow:auto}.keys{grid-auto-flow:row;grid-template-columns:1fr 1fr}#stage{height:calc(46*var(--vh))}.tile{aspect-ratio:2.2}}
+</style>
+<link rel="stylesheet" href="iphone.css">
+<script>if(!Object.hasOwn||!window.AbortSignal||!AbortSignal.timeout)document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<p style="margin:25vh 8vw;font-size:1.3rem;line-height:1.4">This iPhone needs an update first: the game runs from iOS 16.4 on. Open Settings, General, Software Update, then come back.</p>'})</script>
+</head>
+<body data-screen="home" data-mode="two" data-live="0" data-undo="1">
+<div id="home">
+<header class="hometop"><h1>Two-Player Chess</h1><button class="btn round tune"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4.500 20 2v13.500a3.500 3 0 1 1-2.500-2.900V7L11.500 8.400v9.100A3.500 3 0 1 1 9 14.600z"/><path class="slash" d="M3 3l18 18" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button><button class="btn round gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M10 1.5h4l.6 2.9 1.9.8 2.5-1.6 2.8 2.8-1.6 2.5.8 1.9 2.9.6v4l-2.9.6-.8 1.9 1.6 2.5-2.8 2.8-2.5-1.6-1.9.8-.6 2.9h-4l-.6-2.9-1.9-.8-2.5 1.6-2.8-2.8 1.6-2.5-.8-1.9L.1 15.4v-4l2.9-.6.8-1.9-1.6-2.5L5 3.6l2.5 1.6 1.9-.8zM12 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></svg></button></header>
+<div id="stage" aria-hidden="true"></div><p id="showname"></p><div class="tiles">
+<button class="tile lite" id="goNet"><span class="two-pc"><span class="hop" data-h="0" data-p="N"></span><span class="hop" data-h="1" data-p="n"></span></span><strong>Play online</strong><span id="netsub"></span></button>
+<button class="tile dark" id="goBot"><span class="two-pc"><span class="hop" data-h="1" data-p="K"></span><span class="hop" data-h="0" data-p="q"></span></span><strong>Play the computer</strong><span id="botsub"></span></button></div>
+<div class="quiet"><button class="btn main" id="resume" hidden></button><button class="btn" id="goTwo">Two players on this phone</button><button class="btn" id="addagain" hidden>Add to Home Screen</button></div>
+<div class="me" id="me"></div>
+<section class="lobbybox"><h2>Online now</h2><div class="people"></div></section>
+</div>
+<main id="game">
+<header><button class="btn" id="home1" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><p id="status" role="status"></p><p id="note"></p></div><button class="btn round gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M10 1.5h4l.6 2.9 1.9.8 2.5-1.6 2.8 2.8-1.6 2.5.8 1.9 2.9.6v4l-2.9.6-.8 1.9 1.6 2.5-2.8 2.8-2.5-1.6-1.9.8-.6 2.9h-4l-.6-2.9-1.9-.8-2.5 1.6-2.8-2.8 1.6-2.5-.8-1.9L.1 15.4v-4l2.9-.6.8-1.9-1.6-2.5L5 3.6l2.5 1.6 1.9-.8zM12 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></svg></button></header>
+<section class="play" aria-label="Chessboard">
+<div class="player" id="top"><i></i><b></b><em></em><div class="took"></div><time></time></div>
+<div id="wrap"><div id="board"></div><svg id="marks" viewBox="0 0 100 100" aria-hidden="true"></svg>
+<div id="promo" class="veil" role="dialog" aria-label="Choose a promotion piece"><p>Promote your pawn</p><div></div><button class="btn" id="cancel">Take the move back</button></div>
+<div id="result" class="veil" role="dialog" aria-label="Game over"><span></span><p></p><small></small><div id="gain"></div><div class="row"><button class="btn main" id="again">Play again</button><button class="btn" id="review1">Review</button><button class="btn" id="look">See the board</button></div></div>
+</div><div id="eval" aria-hidden="true"><i></i></div>
+<div class="player" id="bottom"><i></i><b></b><em></em><div class="took"></div><time></time></div></section>
+<section class="panel" aria-label="Game">
+<ol id="moves" aria-label="Moves"></ol>
+<div id="review"><div class="revtop"><h2>Game review</h2><button class="btn" id="revclose">Close</button></div>
+<div id="revwait"><p></p><div><i></i></div></div>
+<div id="revbody" hidden><div id="say" aria-live="polite"></div>
+<div class="walk"><button class="btn" id="w0" aria-label="First position"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5l-7 7 7 7M6 5v14"/></svg></button><button class="btn" id="w1" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="btn" id="w2" aria-label="Forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="btn" id="w3" aria-label="Last position"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l7 7-7 7M18 5v14"/></svg></button></div>
+<div id="graph" role="img" aria-label="Chances over the game: the light part is White"></div><table id="score"></table></div></div>
+<div class="keys norev">
+<button class="btn undo" id="undo">Undo</button><button class="btn two" id="redo">Redo</button>
+<button class="btn match" id="prev" aria-label="Look one move back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="btn match" id="next" aria-label="Look one move forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+<button class="btn" id="flip">Flip</button><button class="btn two done" id="copy">Copy</button>
+<button class="btn two live" id="draw">Draw</button><button class="btn net live" id="offer">Offer draw</button><button class="btn live" id="resign">Resign</button>
+<button class="btn done" id="review2">Review</button><button class="btn main match done" id="rematch">Rematch</button>
+<button class="btn main two" id="new">New</button>
+</div></section></main>
+<dialog id="addhome" class="card" aria-labelledby="addtitle"><h2 id="addtitle">Put the game on your Home Screen</h2>
+<p>Then it opens full screen, like any other app.</p>
+<ol class="steps">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 9H5v12h14V9h-3.500M12 15V2.500M8 6.500l4-4 4 4"/></svg><span>Tap <b>Share</b>. No Share button? Open the menu next to the address first: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" role="img" aria-label="three lines"><path d="M3 6h18M3 12h18M3 18h11"/></svg> or <svg viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="three dots"><circle cx="4" cy="12" r="2.600"/><circle cx="12" cy="12" r="2.600"/><circle cx="20" cy="12" r="2.600"/></svg></span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li>
+<li><img src="icon-180.png" alt=""><span>Open <b>Chess</b> from your Home Screen and sign in there</span></li>
+</ol><p id="dims" hidden>On your iOS version the screen can go dark while you think. Update iOS, or set a longer Auto-Lock in Settings, Display &amp; Brightness.</p><button class="btn main" data-close>Play here for now</button></dialog>
+<dialog id="elsewhere" class="card" aria-labelledby="elsetitle"><h2 id="elsetitle">This one is for the iPhone</h2>
+<div class="scan"><img src="qr.svg" alt="" width="132" height="132"><p>Scan the code with your iPhone's camera to open this page there.</p></div>
+<p class="near">To get it, open this page on an iPhone.</p>
+<a class="btn main" href="../">All downloads</a><button class="btn" data-close>Play here anyway</button></dialog>
+<script>const PHONE=true</script><script src="shell.js"></script><script src="config.js"></script><script src="bridge.js"></script><script src="rules.js"></script><script src="look.js"></script><script src="parts.js"></script><script src="openings.js"></script><script src="bot.js"></script><script src="net.js"></script><script src="review.js"></script><script src="app.js"></script>
+</body>
+</html>
